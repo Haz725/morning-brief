@@ -338,7 +338,11 @@ def wait_until(seconds_before: int = 0):
     h, m, *sec = map(int, os.environ.get("TARGET_TIME", "09:05:00").split(":"))
     target = now.replace(hour=h, minute=m, second=sec[0] if sec else 0, microsecond=0)
     gap = (target - now).total_seconds() - seconds_before
-    if 0 < gap <= 180 * 60:
+    if gap > 180 * 60:
+        if os.environ.get("SKIP_HOLIDAYS") == "1":
+            sys.exit("예약 브리핑의 목표 시각이 최대 대기 범위를 벗어났습니다.")
+        return
+    if gap > 0:
         print(f"{target - dt.timedelta(seconds=seconds_before):%H:%M:%S}까지 {int(gap)}초 대기합니다…")
         time.sleep(gap)
 
